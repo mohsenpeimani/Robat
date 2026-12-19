@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>کارگاه ساخت ربات</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f172a;color:#e2e8f0;font:16px system-ui,Tahoma,sans-serif;padding:12px;max-width:640px;margin:auto}
+h1{font-size:20px;margin:4px 0}h2{font-size:17px;color:#38bdf8}
+.bar{display:flex;gap:6px;justify-content:space-between;background:#1e293b;border-radius:12px;padding:8px 12px;font-size:14px}
+.tabs{display:flex;gap:4px;margin:10px 0;overflow-x:auto}
+.tabs button{flex:1;min-width:64px;font-size:13px}
+button{background:#334155;color:#e2e8f0;border:0;border-radius:10px;padding:12px;font:inherit;min-height:44px}
+button.on{background:#0ea5e9;color:#fff}button:disabled{opacity:.4}
+.card{background:#1e293b;border-radius:12px;padding:12px;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok{color:#4ade80}.err{color:#f87171}.note{font-size:12px;color:#94a3b8}
+.prog{height:10px;background:#334155;border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:#22c55e}
+#track{position:relative;height:150px;background:#0b1220;border-radius:12px;overflow:hidden}
+#line{position:absolute;bottom:0;width:8px;height:100%;background:#facc15;opacity:.7}
+#bot{position:absolute;bottom:8px;font-size:30px}
+</style></head><body>
+<h1>🤖 کارگاه ساخت ربات — مرحله ۱</h1>
+<div class="bar"><span>⭐ امتیاز: <b id="pts">0</b></span><span id="lvl"></span></div>
+<div class="tabs" id="tabs"></div>
+<div id="v"></div>
+<p class="note">همهٔ اعداد (دما، ولتاژ، سرعت، امتیاز) قراردادی و شبیه‌سازی‌شده‌اند و برای ساخت واقعی باید با دیتاشیت قطعات تطبیق داده شوند.</p>
+<script>
+const $=s=>document.querySelector(s);
+let S={pts:0,done:[]};try{S=JSON.parse(localStorage.getItem('rw1'))||S}catch(e){}
+const save=()=>{try{localStorage.setItem('rw1',JSON.stringify(S))}catch(e){}};
+const steps=[['tools','🧰 ابزار'],['safety','🦺 ایمنی'],['build','🔧 مونتاژ'],['wire','🔌 سیم‌کشی'],['test','▶️ آزمایش']];
+const LV=[[0,'سطح ۱: مبتدی'],[30,'سطح ۲: مقدماتی'],[70,'سطح ۳: متوسط'],[120,'سطح ۴: حرفه‌ای']];
+let cur='tools',tm=null;
+const done=k=>S.done.includes(k),unlocked=i=>i==0||done(steps[i-1][0]);
+function fin(k,p){if(!done(k)){S.done.push(k);S.pts+=p}save();head()}
+function head(){$('#pts').textContent=S.pts;$('#lvl').textContent=[...LV].reverse().find(l=>S.pts>=l[0])[1];
+$('#tabs').innerHTML=steps.map((s,i)=>`<button class="${s[0]==cur?'on':''}" ${unlocked(i)?'':'disabled'} onclick="go('${s[0]}')">${s[1]}${done(s[0])?' ✓':''}</button>`).join('')}
+function go(k){clearInterval(tm);cur=k;head();R[k]()}
+const tools=[['🔥','هویه','لحیم‌کاری قطعات. دمای کاری معمول حدود ۳۵۰°C (عدد قراردادی).'],['📏','مولتی‌متر','اندازه‌گیری ولتاژ، پیوستگی و مقاومت.'],['✂️','سیم‌چین','برش و لخت‌کردن سیم.'],['🪛','پیچ‌گوشتی','بستن پیچ شاسی و برد.'],['🥽','عینک ایمنی','محافظت از چشم هنگام لحیم و برش.'],['🔋','منبع/باتری','تأمین انرژی؛ در این پروژه ۲ باتری ۳.۷ ولت (فرض شبیه‌سازی).']];
+let ti=new Set();
+const R={
+tools(){$('#v').innerHTML=`<h2>با ابزارهای کارگاه آشنا شوید</h2><p class="note">روی هر ابزار بزنید. همه را ببینید تا مرحله تکمیل شود.</p><div class="grid">${tools.map((t,i)=>`<button onclick="tl(${i})">${t[0]}<br>${t[1]}</button>`).join('')}</div><div class="card" id="td">یک ابزار انتخاب کنید.</div>`},
+safety(){const q=[['قبل از لحیم‌کاری چه چیزی لازم است؟',['عینک ایمنی و تهویه','هیچ چیز'],0],['قبل از سیم‌کشی، منبع انرژی باید…',['وصل باشد','جدا باشد'],1],['باتری داغ یا باد‌کرده را…',['کنار بگذارم و استفاده نکنم','شارژ کنم'],0]];let a=0;
+$('#v').innerHTML=`<h2>آزمون ایمنی</h2><div id="q"></div>`;
+(function n(){if(a>=q.length){fin('safety',15);$('#q').innerHTML='<div class="card ok">آزمون ایمنی قبول شد ✓ (+۱۵)</div>';return}
+$('#q').innerHTML=`<div class="card"><b>${q[a][0]}</b><div class="grid" style="margin-top:8px">${q[a][1].map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div id="m"></div></div>`;
+document.querySelectorAll('#q button').forEach(b=>b.onclick=()=>{if(+b.dataset.i==q[a][2]){a++;n()}else $('#m').innerHTML='<p class="err">نادرست؛ دوباره فکر کنید.</p>'})})()},
+build(){const P=[['🔋','باتری','battery'],['🧠','برد کنترلر','mcu'],['⚙️','درایور موتور','drv'],['🛞','موتور چپ','ml'],['🛞','موتور راست','mr'],['👁️','سنسور خط چپ','sl'],['👁️','سنسور خط راست','sr']];
+const SL={battery:'جایگاه باتری (پشت شاسی)',mcu:'جایگاه برد (مرکز)',drv:'جایگاه درایور (کنار برد)',ml:'محل موتور چپ',mr:'محل موتور راست',sl:'سنسور جلو-چپ',sr:'سنسور جلو-راست'};
+let sel=null,pl={},er=0;
+function d(msg){$('#v').innerHTML=`<h2>مونتاژ ربات خط‌پیرو</h2><p class="note">یک قطعه را بزنید، سپس جایگاه درست را بزنید.</p><div class="grid">${P.filter(p=>!pl[p[2]]).map(p=>`<button class="${sel==p[2]?'on':''}" data-p="${p[2]}">${p[0]} ${p[1]}</button>`).join('')}</div><div class="card"><b>شاسی</b><div class="grid" style="margin-top:8px">${Object.keys(SL).map(k=>`<button data-s="${k}" ${pl[k]?'class="on"':''}>${pl[k]?'✓ '+P.find(p=>p[2]==k)[1]:SL[k]}</button>`).join('')}</div></div><div>${msg||''}</div><div class="prog"><i style="width:${Object.keys(pl).length/P.length*100}%"></i></div><p>خطاها: ${er}</p>`;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{sel=b.dataset.p;d()});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(pl[k])return;if(!sel)return d('<p class="err">ابتدا قطعه را انتخاب کنید.</p>');
+if(sel==k){pl[k]=1;sel=null;if(Object.keys(pl).length==P.length){fin('build',Math.max(30-er*3,10));return d('<p class="ok">مونتاژ کامل شد ✓</p>')}d('<p class="ok">درست جا افتاد.</p>')}else{er++;d('<p class="err">خطای مونتاژ: این قطعه این‌جا نمی‌نشیند.</p>')}})}d()},
+wire(){const q=[['خروجی سنسور چپ به کدام پایه برد برود؟',['A0 (ورودی آنالوگ)','5V'],0],['خروجی سنسور راست؟',['A1 (ورودی آنالوگ)','GND'],0],['پایه‌های کنترل درایور به…',['خروجی‌های دیجیتال PWM','پایه 5V'],0],['ولتاژ موتورها از کجا تأمین شود؟',['از درایور و باتری','مستقیم از پین برد'],0]];let a=0,e=0;
+$('#v').innerHTML=`<h2>سیم‌کشی</h2><div id="q"></div>`;
+(function n(){if(a>=q.length){fin('wire',Math.max(30-e*5,10));$('#q').innerHTML='<div class="card ok">مدار کامل است ✓</div>';return}
+$('#q').innerHTML=`<div class="card"><b>${q[a][0]}</b><div class="grid" style="margin-top:8px">${q[a][1].map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div id="m"></div></div>`;
+document.querySelectorAll('#q button').forEach(b=>b.onclick=()=>{if(+b.dataset.i==q[a][2]){a++;n()}else{e++;$('#m').innerHTML='<p class="err">خطای سیم‌کشی؛ اتصال نادرست.</p>'}})})()},
+test(){$('#v').innerHTML=`<h2>آزمایش ربات</h2><div id="track"><div id="line"></div><div id="bot">🤖</div></div><div class="card" id="st"></div><button id="go">شروع / شروع مجدد</button><button id="stp">توقف</button>`;
+$('#stp').onclick=()=>clearInterval(tm);
+$('#go').onclick=()=>{clearInterval(tm);let t=0,x=50,bat=100,err=0;tm=setInterval(()=>{t++;const w=$('#track').clientWidth-30,lx=(50+35*Math.sin(t/8))/100*w,dx=lx-x,c=Math.max(-1,Math.min(1,dx/20));x+=c*6;bat-=0.4;err+=Math.abs(dx);
+$('#line').style.left=lx+'px';$('#bot').style.left=x+'px';
+const sl=dx<-4?'روی خط':'خارج',sr=dx>4?'روی خط':'خارج';
+$('#st').innerHTML=`🔋 باتری: ${bat.toFixed(0)}% (شبیه‌سازی)<br>⚙️ موتور چپ: ${Math.round(60+c*30)} / راست: ${Math.round(60-c*30)} (واحد قراردادی)<br>👁️ سنسور چپ: ${sl} | راست: ${sr}<br>📈 پیشرفت: ${t}%`;
+if(t>=100){clearInterval(tm);const avg=err/t;const ok=avg<12;$('#st').innerHTML+=`<p class="${ok?'ok':'err'}">${ok?'ربات مسیر را دنبال کرد ✓':'خطای ردیابی زیاد است؛ دوباره آزمایش کنید.'} (میانگین خطا ${avg.toFixed(1)} پیکسل)</p>`;if(ok)fin('test',25)}},100)}}};
+function tl(i){ti.add(i);$('#td').innerHTML=`<b>${tools[i][0]} ${tools[i][1]}</b><br>${tools[i][2]}<p class="note">${ti.size}/${tools.length}</p>`;if(ti.size==tools.length)fin('tools',10);head()}
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+head();go('tools');
+</script></body></html>
