@@ -68,4 +68,4 @@ if(t>=100){clearInterval(tm);const avg=err/t;const ok=avg<12;$('#st').innerHTML+
 function tl(i){ti.add(i);$('#td').innerHTML=`<b>${tools[i][0]} ${tools[i][1]}</b><br>${tools[i][2]}<p class="note">${ti.size}/${tools.length}</p>`;if(ti.size==tools.length)fin('tools',10);head()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 head();go('tools');
-</script></body></html>
+</script><script src="stage2.js"></script></body></html>
