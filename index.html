@@ -35,7 +35,7 @@ let cur='tools',tm=null;
 const done=k=>S.done.includes(k),unlocked=i=>i==0||done(steps[i-1][0]);
 function fin(k,p){if(!done(k)){S.done.push(k);S.pts+=p}save();head()}
 function head(){$('#pts').textContent=S.pts;$('#lvl').textContent=[...LV].reverse().find(l=>S.pts>=l[0])[1];
-$('#tabs').innerHTML=steps.map((s,i)=>`<button class="${s[0]==cur?'on':''}" ${unlocked(i)?'':'disabled'} onclick="go('${s[0]}')">${s[1]}${done(s[0])?' ✓':''}</button>`).join('')}
+$('#tabs').innerHTML=steps.map((s,i)=>`<button class="${s[0]==cur?'on':''}"  onclick="go('${s[0]}')">${s[1]}${done(s[0])?' ✓':''}</button>`).join('')}
 function go(k){clearInterval(tm);cur=k;head();R[k]()}
 const tools=[['🔥','هویه','لحیم‌کاری قطعات. دمای کاری معمول حدود ۳۵۰°C (عدد قراردادی).'],['📏','مولتی‌متر','اندازه‌گیری ولتاژ، پیوستگی و مقاومت.'],['✂️','سیم‌چین','برش و لخت‌کردن سیم.'],['🪛','پیچ‌گوشتی','بستن پیچ شاسی و برد.'],['🥽','عینک ایمنی','محافظت از چشم هنگام لحیم و برش.'],['🔋','منبع/باتری','تأمین انرژی؛ در این پروژه ۲ باتری ۳.۷ ولت (فرض شبیه‌سازی).']];
 let ti=new Set();
@@ -60,7 +60,7 @@ $('#q').innerHTML=`<div class="card"><b>${q[a][0]}</b><div class="grid" style="m
 document.querySelectorAll('#q button').forEach(b=>b.onclick=()=>{if(+b.dataset.i==q[a][2]){a++;n()}else{e++;$('#m').innerHTML='<p class="err">خطای سیم‌کشی؛ اتصال نادرست.</p>'}})})()},
 test(){$('#v').innerHTML=`<h2>آزمایش ربات</h2><div id="track"><div id="line"></div><div id="bot">🤖</div></div><div class="card" id="st"></div><button id="go">شروع / شروع مجدد</button><button id="stp">توقف</button>`;
 $('#stp').onclick=()=>clearInterval(tm);
-$('#go').onclick=()=>{clearInterval(tm);let t=0,x=50,bat=100,err=0;tm=setInterval(()=>{t++;const w=$('#track').clientWidth-30,lx=(50+35*Math.sin(t/8))/100*w,dx=lx-x,c=Math.max(-1,Math.min(1,dx/20));x+=c*6;bat-=0.4;err+=Math.abs(dx);
+$('#go').onclick=()=>{clearInterval(tm);let t=0,x=($('#track').clientWidth-30)/2,bat=100,err=0;tm=setInterval(()=>{t++;const w=$('#track').clientWidth-30,lx=(50+20*Math.sin(t/30))/100*w,dx=lx-x,c=Math.max(-1,Math.min(1,dx/20));x+=c*10;bat-=0.4;err+=Math.abs(dx);
 $('#line').style.left=lx+'px';$('#bot').style.left=x+'px';
 const sl=dx<-4?'روی خط':'خارج',sr=dx>4?'روی خط':'خارج';
 $('#st').innerHTML=`🔋 باتری: ${bat.toFixed(0)}% (شبیه‌سازی)<br>⚙️ موتور چپ: ${Math.round(60+c*30)} / راست: ${Math.round(60-c*30)} (واحد قراردادی)<br>👁️ سنسور چپ: ${sl} | راست: ${sr}<br>📈 پیشرفت: ${t}%`;
@@ -68,4 +68,4 @@ if(t>=100){clearInterval(tm);const avg=err/t;const ok=avg<12;$('#st').innerHTML+
 function tl(i){ti.add(i);$('#td').innerHTML=`<b>${tools[i][0]} ${tools[i][1]}</b><br>${tools[i][2]}<p class="note">${ti.size}/${tools.length}</p>`;if(ti.size==tools.length)fin('tools',10);head()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 head();go('tools');
-</script><script src="stage2.js"></script></body></html>
+</script><script src="stage2.js"></script><script src="stage3.js"></script><script src="stage4.js"></script><script src="stage5.js"></script></body></html>
