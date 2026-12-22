@@ -62,6 +62,6 @@ $('#st').innerHTML=h},100)}};
 R.exam=()=>{fin('exam',20);const tot=Object.values(S.err).reduce((a,b)=>a+b,0),lv=[...LV].reverse().find(l=>S.pts>=l[0])[1],g=tot<=3?'عالی':tot<=8?'خوب':'نیازمند مرور';
 $('#v').innerHTML=`<h2>ارزیابی مهارت</h2><div class="card">⭐ امتیاز کل: <b>${S.pts}</b><br>🎓 ${lv}<br>❌ مجموع خطاها: ${tot}<br>📊 ارزیابی: <b>${g}</b></div><div class="card note">هر دو پروژه کامل شد. امتیازها و آستانه‌ها قراردادی‌اند و جای تست روی ربات واقعی را نمی‌گیرند.</div><button onclick="localStorage.removeItem('rw1');location.reload()">شروع دوباره از صفر</button>`};
 
-steps.push(['diagram','📐 دیاگرام'],['code','💻 برنامه'],['debug','🔍 عیب‌یابی'],['r2build','🔧 ربات۲'],['r2wire','🔌 سیم‌کشی۲'],['r2test','▶️ آزمایش۲'],['exam','🏆 ارزیابی']);
+window.RW={asm,gq,sh};steps.push(['diagram','📐 دیاگرام'],['code','💻 برنامه'],['debug','🔍 عیب‌یابی'],['r2build','🔧 ربات۲'],['r2wire','🔌 سیم‌کشی۲'],['r2test','▶️ آزمایش۲'],['exam','🏆 ارزیابی']);
 head();
 })();
